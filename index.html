@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tot het licht aangaat</title>
+  <meta name="claude:search" content="Interactieve webervaring over een nacht in een club, donker en paars. Je duwt de deur open, zoekt je ticket, kiest een locker, daalt een trap af terwijl de muziek luider wordt, zoekt vrienden met je flash, en om 7 uur gaat het licht aan en zie je je eigen sporen op de vloer.">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<!-- data-state zegt waar de bezoeker is:
+     buiten > ticket > locker > trap > binnen > schrik > licht > terug
+     Vanuit binnen kan je naar: bar en wc
+     script.js verandert dit woord, style.css past het beeld aan. -->
+<body data-state="buiten">
+
+  <!-- De vloer: hierop tekent script.js het licht en de sporen -->
+  <canvas id="vloer" aria-hidden="true"></canvas>
+
+  <!-- 1 BUITEN: de deur. Twee helften van dezelfde foto, die open draaien -->
+  <section id="buiten">
+    <button id="deur" aria-label="Houd de deur ingedrukt om binnen te gaan">
+      <span id="achter"></span>
+      <span class="helft" id="links"></span>
+      <span class="helft" id="rechts"></span>
+    </button>
+    <p id="buiten-tekst">23:00. Een rij. Roken, drinken, wachten.</p>
+    <p id="buiten-hint">Houd de deur ingedrukt</p>
+  </section>
+
+  <!-- 2 TICKET: zit altijd in de laatste zak -->
+  <section id="ticket">
+    <h2 id="ticket-tekst" aria-live="polite">Waar is mijn ticket?</h2>
+    <div id="zakken">
+      <button>Linkerzak</button>
+      <button>Rechterzak</button>
+      <button>Handtas</button>
+      <button>Jaszak</button>
+    </div>
+  </section>
+
+  <!-- 3 LOCKER: kies er zelf een. Op het einde (terug) moet je hem terugvinden -->
+  <section id="locker">
+    <div id="wand"></div>
+    <div id="locker-tekst">
+      <p id="locker-zin" aria-live="polite">Kies een locker.</p>
+      <button id="naar-beneden" hidden>Naar beneden</button>
+      <button id="naar-buiten" hidden>Naar buiten</button>
+    </div>
+  </section>
+
+  <!-- 4 TRAP: scrollen is afdalen. De trap zelf wordt op het canvas getekend -->
+  <section id="trap" tabindex="0" aria-label="De trap. Scroll naar beneden.">
+    <div id="treden"></div>
+    <p id="luider">luider</p>
+    <p id="trap-hint">Scroll om naar beneden te stappen</p>
+  </section>
+
+  <!-- 5 BINNEN: script.js tekent de club op het canvas en zet de teksten erin -->
+  <main id="binnen">
+    <div id="flits" aria-hidden="true"></div>
+    <!-- Onzichtbare knoppen boven op de tekening, ze lopen mee met de zaal -->
+    <button class="plek" id="naar-bar" aria-label="De bar: een drankje halen"></button>
+    <button class="plek" id="naar-wc" aria-label="Naar de wc"></button>
+    <button class="plek" id="op-box" aria-label="Boxen: harder"></button>
+    <button class="plek" id="op-ventilator" aria-label="Ventilator: sneller"></button>
+    <button class="plek" id="bord-bar" aria-label="Loop naar links, naar de bar"></button>
+    <button class="plek" id="bord-wc" aria-label="Loop naar rechts, naar de wc"></button>
+    <button class="plek" id="bord-terug1" aria-label="Terug naar de dansvloer"></button>
+    <button class="plek" id="bord-terug2" aria-label="Terug naar de dansvloer"></button>
+    <p id="hint"></p>
+  </main>
+
+  <!-- Bar en wc delen dezelfde opbouw: een zin, een uitleg en een knop terug -->
+  <section id="scene">
+    <p id="scene-zin" aria-live="polite"></p>
+    <p id="scene-uitleg"></p>
+    <button id="terug-dansen">Terug dansen</button>
+  </section>
+  <p id="klok">23:00</p>
+
+  <!-- 6 SCHRIK: het licht gaat aan, iedereen roept boe. Tikken = meeroepen -->
+  <section id="schrik"></section>
+
+  <!-- 7 LICHT: de vloer met jouw sporen -->
+  <section id="licht">
+    <h1>Dit heb jij achtergelaten.</h1>
+    <p id="verslag" aria-live="polite"></p>
+    <button id="naar-locker">Naar mijn locker</button>
+    <button id="dweilen">Vloer dweilen</button>
+  </section>
+
+  <button id="geluid" aria-pressed="true">Geluid aan</button>
+</body>
+</html>

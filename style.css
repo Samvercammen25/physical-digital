@@ -1,0 +1,240 @@
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/familjen-grotesk/files/familjen-grotesk-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+/* Alle kleuren op één plek. Het paars komt van het licht op de deur. */
+:root {
+  --donker: #050308;
+  --paars: #8f78ff;
+  --diep: #3a1fa8;
+  --tekst: #ece8ff;
+  --tl: #edebf3;      /* het harde licht om 7 uur */
+  --inkt: #120b26;
+  --marge: clamp(20px, 4vw, 56px);
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--donker);
+  color: var(--tekst);
+  font: 500 18px/1.3 "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  touch-action: none;            /* slepen beweegt jou, niet de pagina */
+  user-select: none;
+  -webkit-user-select: none;
+}
+img { display: block; -webkit-user-drag: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 12px 0; cursor: pointer; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+#vloer { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+/* Toon alleen het deel dat bij de state hoort */
+section, main { position: fixed; inset: 0; visibility: hidden; }
+[data-state="buiten"] #buiten,
+[data-state="ticket"] #ticket,
+[data-state="locker"] #locker,
+[data-state="terug"]  #locker,
+[data-state="trap"]   #trap,
+[data-state="binnen"] #binnen,
+[data-state="bar"]    #scene,
+[data-state="wc"]     #scene,
+[data-state="schrik"] #schrik,
+[data-state="licht"]  #licht { visibility: visible; }
+
+
+/* ---------- 1 BUITEN ---------- */
+#buiten { overflow: hidden; }
+#deur {
+  --breed: min(150vw, 112vh);
+  position: absolute; left: 50%; top: 56%;
+  width: var(--breed); aspect-ratio: 3 / 4; padding: 0;
+  transform: translate(-47%, -55.6%);          /* het midden van de deur in het midden */
+  background: url("fotos/deur.jpg") center / 100% 100%;
+  perspective: calc(var(--breed) * 1.1);
+  touch-action: none; -webkit-touch-callout: none;
+}
+#deur::after {                                  /* randen van de foto lopen weg in het zwart */
+  content: ""; position: absolute; inset: -1px; pointer-events: none;
+  background: linear-gradient(90deg, var(--donker), transparent 16% 84%, var(--donker)),
+              linear-gradient(var(--donker), transparent 20% 78%, var(--donker));
+}
+#achter, .helft { position: absolute; top: 34.6%; height: 42.3%; }
+#achter {
+  left: 13.2%; width: 65.3%;
+  background: radial-gradient(ellipse at 50% 70%, #fff, #c9bdff 25%, var(--paars) 55%, var(--diep));
+}
+.helft {
+  width: 32.6%;
+  background: url("fotos/deur.jpg") 0 60% / 306.7% 236.4%;
+}
+/* --open gaat van 0 naar 1 terwijl je duwt */
+#links  { left: 13.2%; background-position-x: 19.6%; transform-origin: left;  transform: rotateY(calc(var(--open, 0) * 78deg)); }
+#rechts { left: 45.9%; background-position-x: 68.1%; transform-origin: right; transform: rotateY(calc(var(--open, 0) * -78deg)); }
+
+#buiten-tekst {
+  position: absolute; left: var(--marge); top: var(--marge);
+  max-width: min(12em, 56vw);
+  font-size: clamp(26px, 4vw, 54px); line-height: 1.05; letter-spacing: -.02em;
+}
+#buiten-hint { position: absolute; left: var(--marge); bottom: var(--marge); }
+
+
+/* ---------- 2 TICKET ---------- */
+#ticket {
+  background: var(--paars); color: var(--inkt);
+  padding: calc(var(--marge) * 2.4) var(--marge) var(--marge);
+  display: flex; flex-direction: column;
+}
+#ticket h2 { font-weight: 500; letter-spacing: -.04em; line-height: .95; font-size: clamp(48px, 10vw, 160px); max-width: 7em; }
+#zakken { margin-top: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+#zakken button { background: var(--inkt); color: var(--paars); padding: 34px 12px; font-size: 20px; }
+#zakken button:disabled { background: none; color: var(--inkt); box-shadow: inset 0 0 0 2px var(--inkt); cursor: default; }
+
+
+/* ---------- 3 LOCKER ---------- */
+#locker { background: #000; overflow: hidden; }
+#wand {
+  position: absolute; inset: 0 0 clamp(84px, 13vh, 130px); display: grid; gap: 2px;
+  grid-auto-flow: column; grid-template: repeat(var(--rijen), 1fr) / repeat(var(--kolommen), 1fr);
+}
+/* Je ziet vooral de lockers waar je naartoe kijkt */
+#locker::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 40%), transparent 8vmin, rgb(3 1 10 / .72) 62vmin);
+}
+.kastje { position: relative; padding: 0; perspective: 700px; color: #e9e6f2; }
+.in {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 30%, #d9d0ff, var(--paars) 45%, var(--diep));
+}
+.in svg { width: 62%; height: 74%; opacity: 0; }
+.van-mij .in svg { opacity: 1; }
+.front {
+  position: absolute; inset: 0; transform-origin: 0 50%;
+  background: linear-gradient(105deg, #1d1a28, #0b0911 60%);
+  box-shadow: inset 0 1px 0 #3a3550, inset -1px 0 0 #000;
+  transition: transform .45s cubic-bezier(.3, 0, .2, 1), background .3s;
+}
+.front b { position: absolute; left: 9%; top: 8%; font-weight: 500; font-size: clamp(20px, 2.1vw, 32px); letter-spacing: -.02em; line-height: 1; }
+/* Het slot: een draaiknop en tien toetsen */
+.front i {
+  position: absolute; left: 9%; right: 9%; top: 46%; height: 30px;
+  border-top: 2px solid #b9b3cc;
+  background:
+    radial-gradient(circle at 15px 14px, #f4f1ff 0 3px, #8b859f 9px, #2b2738 11px, transparent 12px),
+    radial-gradient(circle, #a49dc0 1.3px, transparent 1.8px) 34px 5px / 9px 10px,
+    #000;
+}
+.front i::after { content: ""; position: absolute; left: 0; top: 0; width: 34px; height: 100%; background: radial-gradient(circle at 15px 14px, #f4f1ff 0 3px, #8b859f 9px, #2b2738 11px, #000 12px); transition: transform .4s; transform-origin: 15px 14px; }
+.kastje:hover .front { background: linear-gradient(105deg, #37305a, #151022 60%); }
+.kastje.open { z-index: 2; }
+.kastje.open .front { transform: rotateY(-112deg); }
+.gekozen .kastje:not(.van-mij) { opacity: .25; transition: opacity .6s; }
+.gekozen .van-mij .front { background: linear-gradient(105deg, #5b43c4, #22184d 70%); }
+.gekozen .kastje { pointer-events: none; }
+
+#locker-tekst {
+  position: absolute; inset: auto 0 0; z-index: 1; padding: 60px var(--marge) var(--marge);
+  display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; justify-content: space-between;
+  font-size: clamp(26px, 3.4vw, 50px); line-height: 1.05; letter-spacing: -.02em;
+  background: linear-gradient(transparent, #000 65%); pointer-events: none;
+}
+#locker-tekst button { background: var(--paars); color: var(--inkt); padding: 16px 26px; font-size: 20px; letter-spacing: 0; pointer-events: auto; }
+
+/* Om 7 uur, in het felle licht, zien ze er zo uit */
+[data-state="terug"] #locker { background: #b9b4c9; color: var(--inkt); }
+[data-state="terug"] #locker::after { display: none; }
+[data-state="terug"] .front { background: linear-gradient(105deg, #4a4659, #2c2938 60%); }
+[data-state="terug"] #locker-tekst { background: linear-gradient(transparent, var(--tl) 55%); }
+
+
+/* ---------- 4 TRAP ---------- */
+#trap { overflow-y: auto; touch-action: pan-y; scrollbar-width: none; outline: 0; overscroll-behavior: none; }
+#trap::-webkit-scrollbar { display: none; }
+#treden { height: 620vh; }          /* hoe hoger, hoe meer je moet scrollen */
+#luider {
+  position: fixed; left: 50%; top: 30%; pointer-events: none;
+  font-size: 34vw; line-height: 1; letter-spacing: -.06em; text-shadow: 0 0 .15em rgb(0 0 0 / .5);
+  transform: translate(-50%, -50%) scale(.08);
+}
+#trap-hint { position: fixed; left: var(--marge); top: var(--marge); max-width: 11em; pointer-events: none; }
+
+
+/* ---------- 5 BINNEN ---------- */
+#binnen { overflow: clip; }
+
+.fragment {
+  position: absolute;
+  width: max-content; max-width: min(10em, 62vw);
+  transform: translate(-50%, -50%);
+  font-size: clamp(26px, 3.6vw, 54px); line-height: 1.04; letter-spacing: -.015em;
+  text-align: center; text-wrap: balance; text-shadow: 0 0 18px #000, 0 0 5px #000;
+  opacity: 0; pointer-events: none;
+}
+#hint { position: absolute; left: var(--marge); bottom: var(--marge); max-width: 18em; font-size: clamp(20px, 1.8vw, 28px); line-height: 1.15; pointer-events: none; text-shadow: 0 0 10px #000, 0 0 4px #000; }
+/* De teller: acht uur in dertig seconden */
+#klok {
+  position: absolute; left: var(--marge); top: var(--marge);
+  font-size: clamp(76px, 13vw, 210px); line-height: .8; letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums; pointer-events: none; visibility: hidden;
+}
+[data-state="binnen"] #klok, [data-state="bar"] #klok, [data-state="wc"] #klok { visibility: visible; }
+
+/* Onzichtbare knoppen boven op de tekening. script.js zet ze elke keer juist */
+.plek { position: absolute; left: 0; top: 0; padding: 0; }
+
+/* De bar en de wc */
+#scene {
+  padding: var(--marge); display: grid; grid-template-columns: 1fr auto; gap: 14px 20px;
+  align-content: end; align-items: end; pointer-events: none;
+}
+#scene-zin {
+  grid-column: 1 / -1; max-width: 17em;
+  font-size: clamp(28px, 4.2vw, 64px); line-height: 1; letter-spacing: -.03em; text-wrap: balance; text-shadow: 0 0 24px #050308;
+}
+#scene-uitleg { max-width: 24em; }
+#terug-dansen { background: var(--paars); color: var(--inkt); padding: 14px 20px; pointer-events: auto; }
+#flits { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+
+/* ---------- 6 SCHRIK ---------- */
+#schrik { overflow: hidden; cursor: pointer; }
+[data-state="schrik"] { background: #000; }
+.boe {
+  position: absolute; line-height: .8; letter-spacing: -.05em; color: var(--inkt); white-space: nowrap; pointer-events: none;
+  animation: boe 1.9s ease-out forwards;
+}
+@keyframes boe {
+  0%   { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
+  12%  { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  70%  { opacity: 1; }
+  100% { transform: translate(-50%, -20%) scaleX(1.25); opacity: 0; }
+}
+
+
+/* ---------- 7 LICHT ---------- */
+[data-state="licht"] { background: var(--tl); color: var(--inkt); }
+#licht { padding: var(--marge); display: flex; flex-wrap: wrap; align-content: flex-end; gap: 8px 32px; }
+#licht h1 {
+  flex-basis: 100%; max-width: 9em;
+  font-size: clamp(38px, 7.5vw, 120px); font-weight: 500; line-height: .95; letter-spacing: -.04em;
+}
+#verslag { flex-basis: 100%; max-width: 32em; margin-top: 12px; }
+#licht button { text-decoration: underline; text-underline-offset: 5px; }
+
+#geluid { position: fixed; right: var(--marge); top: calc(var(--marge) - 12px); z-index: 3; text-shadow: 0 0 10px rgb(0 0 0 / .6); }
+[data-state="ticket"] #geluid { color: var(--inkt); text-shadow: none; }
+[data-state="licht"] #geluid, [data-state="terug"] #geluid { display: none; }
+[data-state="schrik"] #geluid { color: var(--inkt); text-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .boe { animation-duration: .01s !important; }
+  .boe { animation-name: none; transform: translate(-50%, -50%); }
+  .front { transition-duration: .01s; }
+}
